@@ -57,6 +57,8 @@ npm run dev : l'accueil et la fiche du film marchent toujours.
 
 ### Étape 3 — Les jobs de synchronisation
 
+l'ia m'a proposé la structure (2 jobs, file tmdb, backoff, gestion des 3 cas d'erreur), que j'ai  validé, l'ia a écrit le code et on l'a testé ensemble. 
+
 ### Étape 4 — Planifier la synchronisation
 
 ### Étape 5 — La commande `movies:sync`
@@ -86,6 +88,8 @@ npm run dev : l'accueil et la fiche du film marchent toujours.
 * * la file gère les tentatives, le délai croissant, la priorité et la non-duplication (dedup) sans code à écrire soi-même, et un job par film isole les pannes (un film en échec ne bloque pas les autres)  un for dans une commande cron devrait réinventer tout ça à la main
 
 ### Étape 3
+* Pourquoi un job par film plutôt qu'un seul qui boucle 
+* * est déja repondu à l'étape 1, c'est le même principe un film qui échoue (ici le 404) n'a pas empêché les 98 autres de se synchroniser.
 
 ### Étape 9
 
