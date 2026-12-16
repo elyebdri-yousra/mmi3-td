@@ -8,8 +8,23 @@
 
 ## 1. Lancer le projet
 
-<!-- Commandes pour : démarrer l'app, le worker, MailDev, et utiliser movies:sync, movies:upcoming, notify:movie-releases -->
+Il faut **trois process** en parallèle, dans trois terminaux :
 
+```bash
+# 1. Le serveur HTTP (hot reload)
+npm run dev
+
+# 2. Le worker de la file (traite les jobs des files `tmdb` et `mails`)
+node ace queue:work --queue=tmdb,mails
+```
+
+Avant la première fois, copier `.env.example` vers `.env`, renseigner `TMDB_API_KEY` / `TMDB_READ_ACCESS_TOKEN`, puis :
+
+```bash
+npm install
+node ace migration:run
+node ace db:seed
+```
 ## 2. Ma démarche, étape par étape
 
 <!-- Pour chaque étape : ce que j'ai compris du besoin / comment je l'ai résolu (fichiers créés ou modifiés, rôle de chacun) / ce que l'IA a proposé, gardé, refusé ou corrigé, et pourquoi / comment j'ai vérifié que ça marche -->
@@ -19,6 +34,26 @@
 ### Étape 1 — Installer la file
 
 ### Étape 2 — Mettre à jour un film depuis TMDB
+
+Ce que j'ai compris
+
+Je veux mettre à jour un seul film sans relancer tout le seeder. J'écris en base seulement si ça a changé et je renvoie l'ancienne et la nouvelle valeur pour voir ce qui a bougé. La conversion TMDB → Movie est à un seul endroit, comme ça je corrige une seule fois.
+
+Comment j'ai fait
+
+tmdb_service.ts : ajout de details() (récupère un film) et toMovieAttributes() (la conversion).
+movie_seeder.ts : utilise maintenant toMovieAttributes().
+movie_sync_service.ts (nouveau) : syncMovie() compare avec $dirty/$original, sauvegarde si besoin et renvoie les colonnes modifiées.
+
+L'IA
+
+J'ai écrit details() en plusieurs essais, l'IA m'a corrigé le paramètre, l'URL et la forme de la réponse. Par manque de temps, elle a écrit le reste.
+
+Comment j'ai vérifié
+
+npx tsc --noEmit : aucune erreur.
+node ace repl : j'ai mis un faux titre et une note à 0 en base, syncMovie a tout détecté et corrigé.
+npm run dev : l'accueil et la fiche du film marchent toujours.
 
 ### Étape 3 — Les jobs de synchronisation
 
@@ -44,6 +79,11 @@
 ## 4. Mes réponses aux questions « À savoir expliquer »
 
 ### Étape 1
+* Quels process tournent quand l'application fonctionne ? Qui enregistre une planification, qui l'exécute ? 
+* * Trois process indépendants tournent quand l'application fonctionne, le serveur HTTP (répond aux requêtes, et au démarrage réenregistre les planifications via start/scheduler.ts, un upsert par .id() donc jamais de doublon), le worker (node ace queue:work, qui interroge en boucle les tables queue_jobs/queue_schedules et exécute les jobs dus), et MailDev (capture les emails SMTP en local). Le serveur HTTP enregistre « quoi et quand » ; seul le worker exécute.  
+
+* Pourquoi utiliser une file plutôt qu'une boucle dans une commande lancée par un `cron` système ?
+* * la file gère les tentatives, le délai croissant, la priorité et la non-duplication (dedup) sans code à écrire soi-même, et un job par film isole les pannes (un film en échec ne bloque pas les autres)  un for dans une commande cron devrait réinventer tout ça à la main
 
 ### Étape 3
 

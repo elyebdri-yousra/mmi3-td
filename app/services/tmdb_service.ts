@@ -1,5 +1,6 @@
 import env from '#start/env'
 import ky, { type KyInstance } from 'ky'
+import { DateTime } from 'luxon'
 
 /**
  * https://developer.themoviedb.org/reference/movie-popular-list
@@ -16,6 +17,27 @@ export interface TmdbMovie {
   vote_count: number
   popularity: number
   original_language: string
+}
+
+/**
+ * Convertit un film tel que décrit par TMDB en attributs du modèle `Movie`.
+ * Utilisée à la fois par le seeder et par le service de synchronisation,
+ * pour ne pas dupliquer cette conversion.
+ */
+export function toMovieAttributes(movie: TmdbMovie) {
+  return {
+    tmdbId: movie.id,
+    title: movie.title,
+    originalTitle: movie.original_title,
+    overview: movie.overview || null,
+    posterPath: movie.poster_path,
+    backdropPath: movie.backdrop_path,
+    releaseDate: movie.release_date ? DateTime.fromISO(movie.release_date) : null,
+    voteAverage: movie.vote_average,
+    voteCount: movie.vote_count,
+    popularity: movie.popularity,
+    originalLanguage: movie.original_language,
+  }
 }
 
 export class TmdbService {
@@ -40,6 +62,13 @@ export class TmdbService {
       .json<{ results: TmdbMovie[] }>()
 
     return response.results
+  }
+
+  /**
+   * https://developer.themoviedb.org/reference/movie-details
+   */
+  async details(tmdbId: number): Promise<TmdbMovie> {
+    return this.#client.get(`movie/${tmdbId}`, { searchParams: { language: 'fr-FR' } }).json<TmdbMovie>()
   }
 }
 
