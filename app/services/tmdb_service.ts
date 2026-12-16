@@ -70,6 +70,18 @@ export class TmdbService {
   async details(tmdbId: number): Promise<TmdbMovie> {
     return this.#client.get(`movie/${tmdbId}`, { searchParams: { language: 'fr-FR' } }).json<TmdbMovie>()
   }
+
+  /**
+   * Récupère une page des prochaines sorties en salle dans une région donnée.
+   * https://developer.themoviedb.org/reference/movie-upcoming-list
+   */
+  async upcoming(page: number = 1, region: string = 'FR'): Promise<TmdbMovie[]> {
+    const response = await this.#client
+      .get('movie/upcoming', { searchParams: { page, region, language: 'fr-FR' } })
+      .json<{ results: TmdbMovie[] }>()
+
+    return response.results
+  }
 }
 
 export default new TmdbService()

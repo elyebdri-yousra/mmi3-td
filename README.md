@@ -75,6 +75,8 @@ commande `movies:sync` (`<id>`, `--queue`, `--all`), avec gestion explicite des 
 
 ### Étape 6 — Importer les prochaines sorties
 
+`app/services/upcoming_movies_service.ts` lit l'endpoint TMDB *upcoming* (région France), jusqu'à 5 pages, ne garde que les films sortant aujourd'hui ou plus tard, et upsert par `tmdbId` (pas de doublon si on relance l'import). Planifié à 2h, donc avant la synchronisation de 3h. Le seeder appelle ce même service.
+
 ### Étape 7 — La section « Prochainement au cinéma »
 
 ### Étape 8 — Suivre un film à venir

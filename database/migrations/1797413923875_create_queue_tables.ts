@@ -10,7 +10,7 @@ export default class extends BaseSchema {
   }
 
   async down() {
-    const schemaService = new QueueSchemaService(this.db.connection().getWriteClient())
+    const schemaService = new QueueSchemaService(this.db.getWriteClient())
 
     await schemaService.dropSchedulesTable()
     await schemaService.dropJobsTable()
