@@ -32,6 +32,7 @@ node ace db:seed
 <!-- Pour chaque étape : ce que j'ai compris du besoin / comment je l'ai résolu (fichiers créés ou modifiés, rôle de chacun) / ce que l'IA a proposé, gardé, refusé ou corrigé, et pourquoi / comment j'ai vérifié que ça marche -->
 
 ### Étape 0 — Fork et installation
+
 Fork de `batosai/mmi3-td` vers mon compte GitHub (`elyebdri-yousra/mmi3-td`, public), `.env` rempli avec mes clés TMDB, migrations + seeder lancés.
 
 ### Étape 1 — Installer la file
@@ -66,7 +67,11 @@ l'ia m'a proposé la structure (2 jobs, file tmdb, backoff, gestion des 3 cas d'
 
 ### Étape 4 — Planifier la synchronisation
 
+`start/scheduler.ts` planifie `SyncAllMoviesJob` tous les jours à 3h (`Europe/Paris`), avec un identifiant stable (`sync-all-movies`) : redémarrer le serveur ne duplique pas la planification, `node ace queue:scheduler:list` le confirme.
+
 ### Étape 5 — La commande `movies:sync`
+
+commande `movies:sync` (`<id>`, `--queue`, `--all`), avec gestion explicite des erreurs (identifiant inconnu, film absent de TMDB, aucun argument) et un code de sortie non nul dans ces cas.
 
 ### Étape 6 — Importer les prochaines sorties
 
