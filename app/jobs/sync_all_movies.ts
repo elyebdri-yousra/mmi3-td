@@ -2,7 +2,7 @@ import { Job } from '@adonisjs/queue'
 import type { JobOptions } from '@adonisjs/queue/types'
 import logger from '@adonisjs/core/services/logger'
 import Movie from '#models/movie'
-import SyncMovie from './sync_movie.js'
+import SyncMovie from '#jobs/sync_movie'
 
 export default class SyncAllMovies extends Job {
   static options: JobOptions = {

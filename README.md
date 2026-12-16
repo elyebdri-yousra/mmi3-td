@@ -14,8 +14,10 @@ Il faut **trois process** en parallèle, dans trois terminaux :
 # 1. Le serveur HTTP (hot reload)
 npm run dev
 
-# 2. Le worker de la file (traite les jobs des files `tmdb` et `mails`)
-node ace queue:work --queue=tmdb,mails
+# 2. Le worker de la file (traite les files `default`, `tmdb` et `mails`)
+# `default` est indispensable : les jobs planifiés (.schedule()) y atterrissent
+# toujours, quelle que soit la queue déclarée sur le job (limitation de @adonisjs/queue).
+node ace queue:work --queue=default,tmdb,mails
 ```
 
 Avant la première fois, copier `.env.example` vers `.env`, renseigner `TMDB_API_KEY` / `TMDB_READ_ACCESS_TOKEN`, puis :
@@ -30,8 +32,11 @@ node ace db:seed
 <!-- Pour chaque étape : ce que j'ai compris du besoin / comment je l'ai résolu (fichiers créés ou modifiés, rôle de chacun) / ce que l'IA a proposé, gardé, refusé ou corrigé, et pourquoi / comment j'ai vérifié que ça marche -->
 
 ### Étape 0 — Fork et installation
+Fork de `batosai/mmi3-td` vers mon compte GitHub (`elyebdri-yousra/mmi3-td`, public), `.env` rempli avec mes clés TMDB, migrations + seeder lancés.
 
 ### Étape 1 — Installer la file
+
+installation d'`@adonisjs/queue` avec le driver `database` (les jobs et les planifications sont stockés dans SQLite, tables `queue_jobs` / `queue_schedules`). Ces deux tables sont exclues de la génération automatique de `database/schema.ts` (option `schemaGeneration.excludeTables` de Lucid) : ce ne sont pas des modèles métier.
 
 ### Étape 2 — Mettre à jour un film depuis TMDB
 

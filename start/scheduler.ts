@@ -15,3 +15,8 @@
 |     .run()
 |
 */
+
+import SyncAllMovies from '#jobs/sync_all_movies'
+
+// Chaque nuit à 3h, heure de Paris : synchronise tout le catalogue depuis TMDB.
+await SyncAllMovies.schedule({}).cron('0 3 * * *').timezone('Europe/Paris')
