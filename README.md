@@ -79,6 +79,8 @@ commande `movies:sync` (`<id>`, `--queue`, `--all`), avec gestion explicite des 
 
 ### Étape 7 — La section « Prochainement au cinéma »
 
+rail « Prochainement au cinéma » sur l'accueil (6 films, triés par date de sortie, date en toutes lettres via `releaseDateLabel`, pas de lien « Tout voir »). La bannière « À l'affiche » exclut désormais les films pas encore sortis.
+
 ### Étape 8 — Suivre un film à venir
 
 ### Étape 9 — Envoyer les alertes le jour de la sortie

@@ -10,9 +10,20 @@ type PageProps = InertiaProps<{
   popular: MovieSummary[]
   newest: MovieSummary[]
   topRated: MovieSummary[]
+  upcoming: MovieSummary[]
 }>
 
-export default function Home({ featured, popular, newest, topRated }: PageProps) {
+/** Formate une date ISO ("2026-12-09") en "Sortie le 9 décembre 2026". */
+function formatReleaseDate(releaseDate: string | null): string {
+  if (!releaseDate) {
+    return 'Date de sortie à confirmer'
+  }
+
+  const date = new Date(`${releaseDate}T00:00:00`)
+  return `Sortie le ${date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}`
+}
+
+export default function Home({ featured, popular, newest, topRated, upcoming }: PageProps) {
   return (
     <>
       {featured && (
@@ -38,6 +49,12 @@ export default function Home({ featured, popular, newest, topRated }: PageProps)
       <MovieRail title="Populaires en ce moment" movies={popular} />
       <MovieRail title="Dernières sorties" movies={newest} />
       <MovieRail title="Les mieux notés" movies={topRated} />
+      <MovieRail
+        title="Prochainement au cinéma"
+        movies={upcoming}
+        showAllLink={false}
+        renderMeta={(movie) => formatReleaseDate(movie.releaseDate)}
+      />
     </>
   )
 }
