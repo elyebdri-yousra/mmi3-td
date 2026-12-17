@@ -126,6 +126,10 @@ Je n'ai pas créé de skill. Le projet est assez petit pour que `AGENTS.md` suff
 
 Sur un projet plus gros, j'en créerais sûrement une pour la création d'un job (fichier, file dédiée, import dynamique des modèles, test) car c'est l'étape où j'ai rencontré le plus de pièges.
 
+### Mes conversations avec l'IA
+
+Les échanges où j'ai refusé ou corrigé une proposition sont détaillés dans [docs/ia/etapes-8-a-10-corrections.md](docs/ia/etapes-8-a-10-corrections.md) (étapes 8 à 10).
+
 ---
  
 ## 4. Mes réponses aux questions « À savoir expliquer »
