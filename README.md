@@ -83,6 +83,8 @@ rail « Prochainement au cinéma » sur l'accueil (6 films, triés par date de s
 
 ### Étape 8 — Suivre un film à venir
 
+Table `movie_follows` (contrainte unique `user_id`+`movie_id`, cascades de suppression, colonne `notified_at`). La règle « film pas encore sorti » est centralisée sur `Movie.isUpcoming` (un getter) et `Movie.upcomingQuery()` (une requête) : le contrôleur de suivi, la page d'accueil et la fiche film s'y réfèrent tous, rien n'est recopié. `FollowsController.store` refuse avec un 400 si le film n'est plus à venir, même en contournant le bouton. La confirmation est envoyée avec `mail.sendLater()` ;
+
 ### Étape 9 — Envoyer les alertes le jour de la sortie
 
 ### Étape 10 — La commande `notify:movie-releases`

@@ -68,6 +68,18 @@ const routes = {
     tokens: [[0,"logout"]],
     types: placeholder as Registry['session.destroy']['types'],
   },
+  'movies.follow': {
+    methods: ["POST"],
+    pattern: '/movies/:id/follow',
+    tokens: [[0,"movies"],[1,"id"],[0,"follow"]],
+    types: placeholder as Registry['movies.follow']['types'],
+  },
+  'movies.unfollow': {
+    methods: ["DELETE"],
+    pattern: '/movies/:id/follow',
+    tokens: [[0,"movies"],[1,"id"],[0,"follow"]],
+    types: placeholder as Registry['movies.unfollow']['types'],
+  },
 } as const satisfies Record<string, AdonisEndpoint>
 
 export { routes }
