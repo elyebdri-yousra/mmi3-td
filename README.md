@@ -93,6 +93,10 @@ Table `movie_follows` (contrainte unique `user_id`+`movie_id`, cascades de suppr
 Chaque jour à 8h, après la synchro des films de 3h, le planificateur lance `SendMovieReleaseAlerts`, qui sélectionne les suivis dont `release_date <= aujourd'hui` et `notified_at IS NULL`, puis met en file un job `SendMovieReleaseAlert` par email. Grâce au `<=`, si le worker est arrêté le jour J, le suivi est rattrapé au passage suivant. Chaque job relit `notified_at` juste avant l'envoi pour éviter un doublon et ne l'écrit qu'une fois l'email envoyé, donc un échec ne marque jamais un suivi comme notifié à tort. Tout est déclenché par le planificateur et exécuté par le worker, hors de toute requête HTTP, donc aucun utilisateur n'attend l'envoi des emails.
  
 ### Étape 10 — La commande `notify:movie-releases`
+
+Sans option, la commande dispatche exactement le même job (`SendMovieReleaseAlerts`) que la planification : mêmes tentatives, même protection contre les doublons (`SendMovieReleaseAlert` relit `notified_at` juste avant d'envoyer). `--dry-run` réutilise la même requête (`findPendingReleaseAlerts()`, dans `movie_release_alerts_service.ts`) pour lister (film → email) sans rien mettre en file.
+ 
+Vérification faite : deux utilisateurs suivant le même film, date de sortie passée à aujourd'hui en base, commande lancée deux fois de suite avec le worker démarré → aucune erreur dans les logs du worker et `notified_at` rempli pour les deux suivis. Je n'ai pas pu compter les emails dans MailDev, son API web renvoyait « Not found ».
  
 ---
  
